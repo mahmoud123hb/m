@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gourmet — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:  #C9922A; --gold-light: #E8B84B; --gold-pale: #F5E6C8;
+    --cream: #FAF8F3; --dark: #1A1A18;       --text-muted: #7A7568;
+    --sidebar-w: 240px;
+    --bg: #F0EDE6; --card: #fff;
+    --green: #2D7A5F; --red: #B94040;
+    --border: rgba(201,146,42,0.18);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--dark); display:flex; min-height:100vh; }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w); background: var(--dark); color:#fff;
+    display: flex; flex-direction: column;
+    position: fixed; top:0; left:0; bottom:0;
+    z-index: 100; padding: 0;
+  }
+  .sb-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--gold-light); font-weight: 700;
+  }
+  .sb-logo svg { width:24px; height:24px; }
+  .sb-label {
+    padding: 20px 24px 8px;
+    font-size: .7rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: rgba(255,255,255,0.3);
+  }
+  .sb-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 24px; font-size: .88rem; color: rgba(255,255,255,0.65);
+    cursor: pointer; transition: all .2s; border: none; background: none;
+    width: 100%; text-align: left; font-family:'Outfit',sans-serif;
+    border-left: 3px solid transparent;
+  }
+  .sb-link:hover  { background: rgba(255,255,255,0.06); color:#fff; }
+  .sb-link.active { background: rgba(201,146,42,0.15); color: var(--gold-light); border-left-color: var(--gold-light); }
+  .sb-link svg { opacity:.7; flex-shrink:0; }
+  .sb-link.active svg { opacity:1; }
+
+  .sb-footer {
+    margin-top: auto;
+    padding: 20px 24px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .api-status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: .78rem; color: rgba(255,255,255,0.5);
+  }
+  .api-status .dot { width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 1.5s infinite;flex-shrink:0; }
+  .api-status.offline .dot { background:#f87171; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .view-site-btn {
+    display: flex; align-items: center; gap: 8px; margin-top:14px;
+    color: var(--gold-light); font-size:.82rem; text-decoration:none;
+    font-weight:500; transition:opacity .2s;
+  }
+  .view-site-btn:hover{opacity:.75;}
+
+  /* ── MAIN CONTENT ── */
+  #main { margin-left:var(--sidebar-w); flex:1; padding:32px 40px; }
+
+  /* ── HEADER ── */
+  .page-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:28px;
+  }
+  .page-title { font-family:'Playfair Display',serif; font-size:1.7rem; font-weight:700; color:var(--dark); }
+  .page-sub   { font-size:.85rem; color:var(--text-muted); margin-top:3px; }
+
+  /* ── CARDS ── */
+  .card {
+    background:var(--card); border-radius:16px;
+    border:1.5px solid var(--border);
+    padding:28px; margin-bottom:24px;
+  }
+  .card-title {
+    font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:600;
+    color:var(--dark); margin-bottom:20px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .card-title span { font-size:1.2rem; }
+
+  /* ── STATS ── */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--card); border-radius:14px; border:1.5px solid var(--border);
+    padding:22px 20px; display:flex; flex-direction:column; gap:6px;
+  }
+  .stat-label { font-size:.78rem; color:var(--text-muted); font-weight:500; letter-spacing:.04em; text-transform:uppercase; }
+  .stat-val { font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--gold); }
+  .stat-sub { font-size:.78rem; color:var(--text-muted); }
+
+  /* ── FORM ── */
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .form-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+  .form-group { display:flex; flex-direction:column; gap:6px; }
+  .form-group.full { grid-column:1/-1; }
+  label { font-size:.78rem; font-weight:600; color:var(--dark); letter-spacing:.03em; }
+  input[type=text], input[type=number], input[type=tel], input[type=email], input[type=url], select, textarea {
+    border:1.5px solid var(--border); border-radius:10px;
+    padding:10px 14px; font-family:'Outfit',sans-serif; font-size:.9rem;
+    color:var(--dark); background:#fff; outline:none;
+    transition:border-color .2s, box-shadow .2s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,146,42,0.1);
+  }
+  textarea { resize:vertical; }
+  .toggle-wrap { display:flex; align-items:center; gap:10px; }
+  .toggle { position:relative; width:42px; height:24px; cursor:pointer; }
+  .toggle input { opacity:0; width:0; height:0; }
+  .toggle-slider {
+    position:absolute; inset:0; background:#ddd; border-radius:24px;
+    transition:background .25s;
+  }
+  .toggle-slider::before {
+    content:''; position:absolute; width:18px; height:18px;
+    left:3px; top:3px; background:#fff; border-radius:50%;
+    transition:transform .25s;
+  }
+  .toggle input:checked + .toggle-slider { background:var(--green); }
+  .toggle input:checked + .toggle-slider::before { transform:translateX(18px); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding:10px 22px; border-radius:50px; border:none;
+    font-family:'Outfit',sans-serif; font-size:.88rem; font-weight:600;
+    cursor:pointer; display:inline-flex; align-items:center; gap:7px;
+    transition:opacity .2s, transform .15s;
+  }
+  .btn:hover{opacity:.88; transform:translateY(-1px);}
+  .btn:active{transform:scale(.97);}
+  .btn-primary { background:linear-gradient(135deg,var(--gold),var(--gold-light)); color:#fff; }
+  .btn-danger  { background:linear-gradient(135deg,#c0392b,#e74c3c); color:#fff; }
+  .btn-ghost   { background:transparent; border:1.5px solid var(--border); color:var(--dark); }
+  .btn-ghost:hover{border-color:var(--gold); color:var(--gold);}
+  .btn-success { background:linear-gradient(135deg,var(--green),#3bb87c); color:#fff; }
+  .btn-sm { padding:7px 15px; font-size:.78rem; }
+
+  .btn-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:8px; }
+
+  /* ── MENU ITEMS TABLE ── */
+  .items-table { width:100%; border-collapse:collapse; }
+  .items-table th {
+    text-align:left; font-size:.75rem; font-weight:700;
+    color:var(--text-muted); letter-spacing:.07em; text-transform:uppercase;
+    padding:8px 14px; border-bottom:1.5px solid var(--border);
+  }
+  .items-table td { padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .items-table tr:last-child td { border-bottom:none; }
+  .items-table tr:hover td { background:rgba(201,146,42,0.04); }
+  .item-thumb { width:52px; height:52px; border-radius:10px; object-fit:cover; border:1px solid var(--border); }
+  .item-name-cell { font-weight:600; font-size:.9rem; }
+  .item-desc-cell { font-size:.78rem; color:var(--text-muted); max-width:200px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .price-cell { font-family:'Playfair Display',serif; font-weight:700; color:var(--gold); }
+  .status-pill {
+    display:inline-block; padding:3px 10px; border-radius:20px;
+    font-size:.72rem; font-weight:700;
+  }
+  .status-pill.active   { background:rgba(45,122,95,0.12); color:var(--green); }
+  .status-pill.inactive { background:rgba(185,64,64,0.1);  color:var(--red); }
+
+  /* ── ORDERS TABLE ── */
+  .orders-table { width:100%; border-collapse:collapse; }
+  .orders-table th { text-align:left; font-size:.75rem; font-weight:700; color:var(--text-muted); letter-spacing:.07em; text-transform:uppercase; padding:8px 14px; border-bottom:1.5px solid var(--border); }
+  .orders-table td { padding:12px 14px; border-bottom:1px solid var(--border); vertical-align:middle; font-size:.87rem; }
+  .orders-table tr:last-child td { border-bottom:none; }
+  .orders-table tr:hover td { background:rgba(201,146,42,0.04); }
+  .order-status { display:inline-block; padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:700; }
+  .order-status.pending   { background:rgba(201,146,42,0.15); color:var(--gold); }
+  .order-status.confirmed { background:rgba(45,122,95,0.12);  color:var(--green); }
+  .order-status.delivered { background:#e8f5e9; color:#2e7d32; }
+  .order-status.cancelled { background:rgba(185,64,64,0.1);   color:var(--red); }
+  .order-total { font-family:'Playfair Display',serif; font-weight:700; color:var(--gold); }
+  select.status-select { padding:5px 10px; border-radius:8px; font-size:.78rem; }
+
+  /* ── TOAST ── */
+  #toast {
+    position:fixed; bottom:24px; right:24px; z-index:9999;
+    background:var(--dark); color:#fff; border-radius:10px;
+    padding:14px 20px; font-size:.88rem; font-weight:500;
+    display:flex; align-items:center; gap:10px;
+    transform:translateY(80px); opacity:0;
+    transition:all .4s cubic-bezier(.16,1,.3,1);
+    pointer-events:none; max-width:320px;
+    border-left:3px solid var(--gold);
+  }
+  #toast.show { transform:translateY(0); opacity:1; }
+  #toast.success { border-left-color:#4ade80; }
+  #toast.error   { border-left-color:#f87171; }
+
+  /* ── SECTION PAGES ── */
+  .section { display:none; }
+  .section.active { display:block; }
+
+  /* ── CAT TABS IN MENU ADMIN ── */
+  .admin-cat-tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .admin-tab {
+    padding:7px 18px; border-radius:50px; border:1.5px solid var(--border);
+    background:#fff; font-family:'Outfit',sans-serif; font-size:.84rem; font-weight:500;
+    color:var(--text-muted); cursor:pointer; transition:all .2s;
+  }
+  .admin-tab:hover { border-color:var(--gold); color:var(--gold); }
+  .admin-tab.active { background:linear-gradient(135deg,var(--gold),var(--gold-light)); border-color:transparent; color:#fff; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width:900px) {
+    #sidebar { display:none; }
+    #main { margin-left:0; padding:20px; }
+    .stats-grid { grid-template-columns:1fr 1fr; }
+    .form-grid, .form-grid.cols-3 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <svg viewBox="0 0 28 28" fill="none"><path d="M14 3L4 10v14h7v-8h6v8h7V10L14 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/><path d="M10 3v4M18 3v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span id="sbBrandName">Gourmet</span>
+  </div>
+
+  <div class="sb-label">Overview</div>
+  <button class="sb-link active" onclick="nav('dashboard')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </button>
+  <button class="sb-link" onclick="nav('orders')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Orders
+  </button>
+
+  <div class="sb-label">Content</div>
+  <button class="sb-link" onclick="nav('menu')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    Menu Items
+  </button>
+  <button class="sb-link" onclick="nav('categories')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h8M4 18h16"/></svg>
+    Categories
+  </button>
+  <button class="sb-link" onclick="nav('hero')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    Hero Section
+  </button>
+  <button class="sb-link" onclick="nav('branding')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07"/></svg>
+    Branding
+  </button>
+  <button class="sb-link" onclick="nav('footer')">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="21" x2="21" y2="21"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="3 6 12 3 21 6"/></svg>
+    Footer Info
+  </button>
+
+  <div class="sb-footer">
+    <div class="api-status" id="sbApiStatus">
+      <div class="dot"></div>
+      <span id="sbApiTxt">API Connected</span>
+    </div>
+    <a class="view-site-btn" href="index.html" target="_blank">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+      View Website
+    </a>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- ══ DASHBOARD ══ -->
+  <div class="section active" id="sec-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard</div>
+        <div class="page-sub">Restaurant overview &amp; quick stats</div>
+      </div>
+      <button class="btn btn-primary" onclick="loadAll()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-.49-4.35"/></svg>
+        Refresh
+      </button>
+    </div>
+    <div class="stats-grid" id="statsGrid">
+      <div class="stat-card"><div class="stat-label">Total Items</div><div class="stat-val" id="statItems">–</div><div class="stat-sub">across all categories</div></div>
+      <div class="stat-card"><div class="stat-label">Categories</div><div class="stat-val" id="statCats">–</div><div class="stat-sub">menu sections</div></div>
+      <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-val" id="statOrders">–</div><div class="stat-sub">all time</div></div>
+      <div class="stat-card"><div class="stat-label">Pending Orders</div><div class="stat-val" id="statPending">–</div><div class="stat-sub">awaiting confirmation</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📋</span> Recent Orders</div>
+      <div id="dashOrders"><p style="color:var(--text-muted);font-size:.88rem;">Loading orders...</p></div>
+    </div>
+  </div>
+
+  <!-- ══ ORDERS ══ -->
+  <div class="section" id="sec-orders">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Orders</div>
+        <div class="page-sub">Manage and track customer orders</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="loadOrders()">↻ Refresh</button>
+    </div>
+    <div class="card">
+      <div id="ordersTable"><p style="color:var(--text-muted);">Loading...</p></div>
+    </div>
+  </div>
+
+  <!-- ══ MENU ITEMS ══ -->
+  <div class="section" id="sec-menu">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Menu Items</div>
+        <div class="page-sub">Add, edit, or remove dishes from your menu</div>
+      </div>
+    </div>
+
+    <!-- Add item form -->
+    <div class="card">
+      <div class="card-title"><span>➕</span> Add New Item</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Category</label>
+          <select id="newItemCat"></select>
+        </div>
+        <div class="form-group">
+          <label>Item Name *</label>
+          <input type="text" id="newItemName" placeholder="e.g. Truffle Risotto">
+        </div>
+        <div class="form-group">
+          <label>Price ($) *</label>
+          <input type="number" id="newItemPrice" placeholder="0.00" step="0.01" min="0">
+        </div>
+        <div class="form-group">
+          <label>Image URL</label>
+          <input type="url" id="newItemImg" placeholder="https://...">
+        </div>
+        <div class="form-group full">
+          <label>Description</label>
+          <textarea id="newItemDesc" rows="2" placeholder="Short description of the dish..."></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addItem()">➕ Add Item</button>
+      </div>
+    </div>
+
+    <!-- Items list -->
+    <div class="card">
+      <div class="card-title"><span>🍽️</span> All Items</div>
+      <div class="admin-cat-tabs" id="menuAdminTabs"></div>
+      <div id="menuItemsList"><p style="color:var(--text-muted);">Loading...</p></div>
+    </div>
+  </div>
+
+  <!-- ══ CATEGORIES ══ -->
+  <div class="section" id="sec-categories">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Categories</div>
+        <div class="page-sub">Manage your menu sections</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>➕</span> Add Category</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Category ID (unique) *</label>
+          <input type="text" id="newCatId" placeholder="e.g. Salads">
+        </div>
+        <div class="form-group">
+          <label>Display Title *</label>
+          <input type="text" id="newCatTitle" placeholder="e.g. Fresh Salads">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <input type="text" id="newCatDesc" placeholder="Short description...">
+        </div>
+        <div class="form-group">
+          <label>Cover Image URL</label>
+          <input type="url" id="newCatImg" placeholder="https://...">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addCategory()">➕ Add Category</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📂</span> Current Categories</div>
+      <div id="catsList"><p style="color:var(--text-muted);">Loading...</p></div>
+    </div>
+  </div>
+
+  <!-- ══ HERO ══ -->
+  <div class="section" id="sec-hero">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Hero Section</div>
+        <div class="page-sub">Edit the homepage hero content</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>⭐</span> Hero Content</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Badge Text</label>
+          <input type="text" id="heroBadge" placeholder="Premium Dining Experience">
+        </div>
+        <div class="form-group">
+          <label>Headline Line 1</label>
+          <input type="text" id="heroH1a" placeholder="Exquisite Flavors">
+        </div>
+        <div class="form-group">
+          <label>Headline Line 2</label>
+          <input type="text" id="heroH1b" placeholder="Delivered Fresh">
+        </div>
+        <div class="form-group full">
+          <label>Tagline / Subheading</label>
+          <textarea id="heroTagline" rows="2" placeholder="Discover our carefully curated menu..."></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveHero()">💾 Save Hero</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ BRANDING ══ -->
+  <div class="section" id="sec-branding">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Branding</div>
+        <div class="page-sub">Customize your brand identity</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>🎨</span> Brand Settings</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Restaurant Name</label>
+          <input type="text" id="brandingName" placeholder="Gourmet">
+        </div>
+        <div class="form-group">
+          <label>Primary Color (Gold)</label>
+          <input type="text" id="brandingColor" placeholder="#C9922A">
+        </div>
+        <div class="form-group">
+          <label>Tagline</label>
+          <input type="text" id="brandingTagline" placeholder="Premium Dining Experience">
+        </div>
+        <div class="form-group">
+          <label>WhatsApp Number</label>
+          <input type="text" id="brandingWA" placeholder="201143295495" title="International format without +">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveBranding()">💾 Save Branding</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <div class="section" id="sec-footer">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Footer Info</div>
+        <div class="page-sub">Contact details &amp; social links</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>📍</span> Contact Details</div>
+      <div class="form-grid cols-3">
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="fAddress" placeholder="12 Culinary Ave, NY">
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="text" id="fPhone" placeholder="+1 (555) 234-5678">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="fEmail" placeholder="hello@gourmet.com">
+        </div>
+        <div class="form-group">
+          <label>Opening Hours</label>
+          <input type="text" id="fHours" placeholder="Mon–Sun: 10 AM – 11 PM">
+        </div>
+        <div class="form-group">
+          <label>Copyright Text</label>
+          <input type="text" id="fCopyright" placeholder="© 2026 Gourmet. All rights reserved.">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveFooter()">💾 Save Footer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>🔗</span> Social Links</div>
+      <div id="socialLinksEditor"></div>
+      <div class="btn-row" style="margin-top:16px;">
+        <button class="btn btn-ghost btn-sm" onclick="addSocialLink()">+ Add Link</button>
+        <button class="btn btn-primary" onclick="saveSocials()">💾 Save Socials</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+const API = 'http://localhost:3000/api';
+let allData       = {};
+let menuAdminCat  = null;
+let socialLinks   = [];
+
+/* ════════════════════════════════════════════
+   NAV
+════════════════════════════════════════════ */
+function nav(sec) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + sec).classList.add('active');
+  document.querySelectorAll('.sb-link').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${sec}'`)) b.classList.add('active');
+  });
+  if (sec === 'dashboard') loadDashboard();
+  if (sec === 'orders')    loadOrders();
+  if (sec === 'menu')      loadMenuAdmin();
+  if (sec === 'categories') loadCategories();
+  if (sec === 'hero')      loadHero();
+  if (sec === 'branding')  loadBranding();
+  if (sec === 'footer')    loadFooter();
+}
+
+/* ════════════════════════════════════════════
+   API HELPERS
+════════════════════════════════════════════ */
+async function api(path, opts = {}) {
+  try {
+    const res = await fetch(API + path, { headers: {'Content-Type':'application/json'}, ...opts });
+    const j = await res.json();
+    setStatus(true);
+    return j;
+  } catch(e) {
+    setStatus(false);
+    throw e;
+  }
+}
+
+function setStatus(ok) {
+  const el  = document.getElementById('sbApiStatus');
+  const txt = document.getElementById('sbApiTxt');
+  el.className  = 'api-status' + (ok ? '' : ' offline');
+  txt.textContent = ok ? 'API Connected' : 'API Offline';
+}
+
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = (type === 'success' ? '✓ ' : '✕ ') + msg;
+  el.className = 'toast show ' + type;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function fmtDate(iso) {
+  if (!iso) return '–';
+  return new Date(iso).toLocaleString('en-GB', {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+
+/* ════════════════════════════════════════════
+   LOAD ALL
+════════════════════════════════════════════ */
+async function loadAll() {
+  try {
+    const res = await api('/site');
+    if (res.success) allData = res.data;
+    const sbName = document.getElementById('sbBrandName');
+    if (sbName) sbName.textContent = allData.branding?.name || 'Gourmet';
+  } catch(e) { toast('Cannot reach API server', 'error'); }
+}
+
+/* ════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════ */
+async function loadDashboard() {
+  await loadAll();
+  const menu  = allData.menu || {};
+  const cats  = allData.categories || [];
+  const total = Object.values(menu).reduce((s,a) => s + a.length, 0);
+
+  document.getElementById('statItems').textContent   = total;
+  document.getElementById('statCats').textContent    = cats.length;
+
+  try {
+    const ordRes = await api('/orders');
+    const orders = ordRes.data || [];
+    document.getElementById('statOrders').textContent  = orders.length;
+    document.getElementById('statPending').textContent = orders.filter(o=>o.status==='pending').length;
+
+    const recent = orders.slice(0,5);
+    if (!recent.length) {
+      document.getElementById('dashOrders').innerHTML = `<p style="color:var(--text-muted);font-size:.88rem;">No orders yet.</p>`;
+    } else {
+      document.getElementById('dashOrders').innerHTML = `
+        <table class="orders-table">
+          <thead><tr><th>ID</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>${recent.map(o => `
+            <tr>
+              <td style="font-family:monospace;font-size:.75rem;">#${String(o.id).slice(-6)}</td>
+              <td>${o.phone}</td>
+              <td class="order-total">$${o.total.toFixed(2)}</td>
+              <td><span class="order-status ${o.status}">${o.status}</span></td>
+              <td style="color:var(--text-muted);font-size:.78rem;">${fmtDate(o.createdAt)}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+  } catch(e) {
+    document.getElementById('statOrders').textContent  = '–';
+    document.getElementById('statPending').textContent = '–';
+  }
+}
+
+/* ════════════════════════════════════════════
+   ORDERS
+════════════════════════════════════════════ */
+async function loadOrders() {
+  const cont = document.getElementById('ordersTable');
+  cont.innerHTML = `<p style="color:var(--text-muted);">Loading...</p>`;
+  try {
+    const res = await api('/orders');
+    const orders = res.data || [];
+    if (!orders.length) { cont.innerHTML = `<p style="color:var(--text-muted);">No orders yet.</p>`; return; }
+    cont.innerHTML = `
+      <table class="orders-table">
+        <thead><tr><th>ID</th><th>Items</th><th>Total</th><th>Phone</th><th>Address</th><th>Notes</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+        <tbody>${orders.map(o => `
+          <tr>
+            <td style="font-family:monospace;font-size:.72rem;color:var(--text-muted);">#${String(o.id).slice(-6)}</td>
+            <td style="font-size:.78rem;max-width:140px;">${(o.items||[]).map(i=>`${i.name} x${i.qty}`).join('<br>')}</td>
+            <td class="order-total">$${(o.total||0).toFixed(2)}</td>
+            <td style="font-size:.82rem;">${o.phone}</td>
+            <td style="font-size:.78rem;max-width:130px;word-break:break-word;">${o.address}</td>
+            <td style="font-size:.78rem;color:var(--text-muted);max-width:100px;">${o.notes||'–'}</td>
+            <td>
+              <select class="status-select" onchange="updateOrderStatus(${o.id},this.value)">
+                ${['pending','confirmed','delivered','cancelled'].map(s=>`<option ${o.status===s?'selected':''} value="${s}">${s}</option>`).join('')}
+              </select>
+            </td>
+            <td style="color:var(--text-muted);font-size:.75rem;">${fmtDate(o.createdAt)}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" onclick="deleteOrder(${o.id})">🗑</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  } catch(e) { cont.innerHTML = `<p style="color:var(--red);">Could not load orders. Is the server running?</p>`; }
+}
+
+async function updateOrderStatus(id, status) {
+  try {
+    await api(`/orders/${id}`, { method:'PUT', body: JSON.stringify({ status }) });
+    toast('Order status updated');
+  } catch(e) { toast('Failed to update', 'error'); }
+}
+
+async function deleteOrder(id) {
+  if (!confirm('Delete this order?')) return;
+  try {
+    await api(`/orders/${id}`, { method:'DELETE' });
+    toast('Order deleted');
+    loadOrders();
+  } catch(e) { toast('Delete failed', 'error'); }
+}
+
+/* ════════════════════════════════════════════
+   MENU ITEMS ADMIN
+════════════════════════════════════════════ */
+async function loadMenuAdmin() {
+  await loadAll();
+  const cats = (allData.categories || []).map(c => c.id);
+  if (!menuAdminCat || !cats.includes(menuAdminCat)) menuAdminCat = cats[0] || null;
+
+  // Populate cat select in add form
+  const sel = document.getElementById('newItemCat');
+  sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+  // Tabs
+  document.getElementById('menuAdminTabs').innerHTML = cats.map(c =>
+    `<button class="admin-tab ${c===menuAdminCat?'active':''}" onclick="switchMenuAdminCat('${c}')">${c}</button>`).join('');
+
+  renderMenuItems();
+}
+
+function switchMenuAdminCat(cat) {
+  menuAdminCat = cat;
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('active', b.textContent.trim()===cat));
+  renderMenuItems();
+}
+
+function renderMenuItems() {
+  const cont = document.getElementById('menuItemsList');
+  const items = (allData.menu?.[menuAdminCat] || []);
+  if (!items.length) { cont.innerHTML = `<p style="color:var(--text-muted);font-size:.88rem;">No items in this category.</p>`; return; }
+  cont.innerHTML = `
+    <table class="items-table">
+      <thead><tr><th>Image</th><th>Name</th><th>Description</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${items.map(item => `
+        <tr id="item-row-${item.id}">
+          <td><img class="item-thumb" src="${item.img||'https://via.placeholder.com/52'}" alt="${item.name}" onerror="this.src='https://via.placeholder.com/52'"></td>
+          <td class="item-name-cell">${item.name}</td>
+          <td class="item-desc-cell">${item.desc||'–'}</td>
+          <td class="price-cell">$${Number(item.price).toFixed(2)}</td>
+          <td><span class="status-pill ${item.active!==false?'active':'inactive'}">${item.active!==false?'Active':'Hidden'}</span></td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="editItem(${item.id})">✏️ Edit</button>
+              <button class="btn btn-ghost btn-sm" onclick="toggleItem(${item.id})">${item.active!==false?'🙈 Hide':'👁 Show'}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteItem(${item.id})">🗑 Del</button>
+            </div>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+async function addItem() {
+  const cat   = document.getElementById('newItemCat').value;
+  const name  = document.getElementById('newItemName').value.trim();
+  const price = document.getElementById('newItemPrice').value;
+  const img   = document.getElementById('newItemImg').value.trim();
+  const desc  = document.getElementById('newItemDesc').value.trim();
+
+  if (!name || !price) return toast('Name and price are required', 'error');
+  try {
+    const res = await api(`/menu/${encodeURIComponent(cat)}`, {
+      method:'POST', body:JSON.stringify({ name, price, img, desc })
+    });
+    if (!res.success) throw new Error(res.message);
+    toast('Item added!');
+    document.getElementById('newItemName').value = '';
+    document.getElementById('newItemPrice').value = '';
+    document.getElementById('newItemImg').value = '';
+    document.getElementById('newItemDesc').value = '';
+    await loadAll();
+    menuAdminCat = cat;
+    renderMenuItems();
+  } catch(e) { toast('Failed: ' + e.message, 'error'); }
+}
+
+async function deleteItem(id) {
+  if (!confirm('Delete this item?')) return;
+  try {
+    await api(`/menu/${encodeURIComponent(menuAdminCat)}/${id}`, { method:'DELETE' });
+    toast('Item deleted');
+    await loadAll();
+    renderMenuItems();
+  } catch(e) { toast('Delete failed', 'error'); }
+}
+
+async function toggleItem(id) {
+  const item = (allData.menu?.[menuAdminCat]||[]).find(i=>i.id===id);
+  if (!item) return;
+  try {
+    await api(`/menu/${encodeURIComponent(menuAdminCat)}/${id}`, {
+      method:'PUT', body:JSON.stringify({ active: !item.active })
+    });
+    toast('Item updated');
+    await loadAll();
+    renderMenuItems();
+  } catch(e) { toast('Update failed', 'error'); }
+}
+
+function editItem(id) {
+  const item = (allData.menu?.[menuAdminCat]||[]).find(i=>i.id===id);
+  if (!item) return;
+  const newName  = prompt('Name:', item.name);   if (newName  === null) return;
+  const newPrice = prompt('Price:', item.price);  if (newPrice === null) return;
+  const newImg   = prompt('Image URL:', item.img||'');
+  const newDesc  = prompt('Description:', item.desc||'');
+  api(`/menu/${encodeURIComponent(menuAdminCat)}/${id}`, {
+    method:'PUT', body:JSON.stringify({ name:newName, price:newPrice, img:newImg||item.img, desc:newDesc||item.desc })
+  }).then(() => { toast('Item updated'); loadAll().then(renderMenuItems); })
+    .catch(() => toast('Update failed', 'error'));
+}
+
+/* ════════════════════════════════════════════
+   CATEGORIES
+════════════════════════════════════════════ */
+async function loadCategories() {
+  await loadAll();
+  const cats = allData.categories || [];
+  const cont = document.getElementById('catsList');
+  if (!cats.length) { cont.innerHTML = `<p style="color:var(--text-muted);">No categories yet.</p>`; return; }
+  cont.innerHTML = `
+    <table class="items-table">
+      <thead><tr><th>Image</th><th>ID</th><th>Title</th><th>Description</th><th>Items</th><th>Actions</th></tr></thead>
+      <tbody>${cats.map(cat => `
+        <tr>
+          <td><img class="item-thumb" src="${cat.img||''}" alt="${cat.title}" onerror="this.src='https://via.placeholder.com/52'"></td>
+          <td style="font-family:monospace;font-size:.8rem;">${cat.id}</td>
+          <td class="item-name-cell">${cat.title}</td>
+          <td class="item-desc-cell">${cat.desc||'–'}</td>
+          <td>${(allData.menu?.[cat.id]||[]).length} items</td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="deleteCategory('${cat.id}')">🗑 Delete</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+async function addCategory() {
+  const id    = document.getElementById('newCatId').value.trim();
+  const title = document.getElementById('newCatTitle').value.trim();
+  const desc  = document.getElementById('newCatDesc').value.trim();
+  const img   = document.getElementById('newCatImg').value.trim();
+  if (!id || !title) return toast('ID and title are required', 'error');
+  try {
+    const res = await api('/categories', { method:'POST', body:JSON.stringify({ id, title, desc, img }) });
+    if (!res.success) throw new Error(res.message);
+    toast('Category added!');
+    ['newCatId','newCatTitle','newCatDesc','newCatImg'].forEach(k => document.getElementById(k).value = '');
+    loadCategories();
+  } catch(e) { toast('Failed: ' + e.message, 'error'); }
+}
+
+async function deleteCategory(id) {
+  if (!confirm(`Delete category "${id}" and ALL its items?`)) return;
+  try {
+    await api(`/categories/${encodeURIComponent(id)}`, { method:'DELETE' });
+    toast('Category deleted');
+    loadCategories();
+  } catch(e) { toast('Delete failed', 'error'); }
+}
+
+/* ════════════════════════════════════════════
+   HERO
+════════════════════════════════════════════ */
+async function loadHero() {
+  try {
+    const res = await api('/hero');
+    const h = res.data || {};
+    document.getElementById('heroBadge').value   = h.badge   || '';
+    document.getElementById('heroH1a').value      = h.h1a    || '';
+    document.getElementById('heroH1b').value      = h.h1b    || '';
+    document.getElementById('heroTagline').value  = h.tagline|| '';
+  } catch(e) { toast('Could not load hero data', 'error'); }
+}
+
+async function saveHero() {
+  try {
+    await api('/hero', {
+      method:'PUT',
+      body: JSON.stringify({
+        badge:   document.getElementById('heroBadge').value,
+        h1a:     document.getElementById('heroH1a').value,
+        h1b:     document.getElementById('heroH1b').value,
+        tagline: document.getElementById('heroTagline').value,
+      })
+    });
+    toast('Hero saved!');
+  } catch(e) { toast('Save failed', 'error'); }
+}
+
+/* ════════════════════════════════════════════
+   BRANDING
+════════════════════════════════════════════ */
+async function loadBranding() {
+  try {
+    const res = await api('/branding');
+    const b = res.data || {};
+    document.getElementById('brandingName').value    = b.name    || '';
+    document.getElementById('brandingColor').value   = b.color   || '';
+    document.getElementById('brandingTagline').value = b.tagline || '';
+    document.getElementById('brandingWA').value      = b.whatsapp|| '';
+  } catch(e) { toast('Could not load branding', 'error'); }
+}
+
+async function saveBranding() {
+  try {
+    await api('/branding', {
+      method:'PUT',
+      body: JSON.stringify({
+        name:      document.getElementById('brandingName').value,
+        color:     document.getElementById('brandingColor').value,
+        tagline:   document.getElementById('brandingTagline').value,
+        whatsapp:  document.getElementById('brandingWA').value,
+      })
+    });
+    toast('Branding saved!');
+    const name = document.getElementById('brandingName').value;
+    if (name) document.getElementById('sbBrandName').textContent = name;
+  } catch(e) { toast('Save failed', 'error'); }
+}
+
+/* ════════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════════ */
+async function loadFooter() {
+  try {
+    const res = await api('/footer');
+    const f = res.data || {};
+    document.getElementById('fAddress').value   = f.address   || '';
+    document.getElementById('fPhone').value     = f.phone     || '';
+    document.getElementById('fEmail').value     = f.email     || '';
+    document.getElementById('fHours').value     = f.hours     || '';
+    document.getElementById('fCopyright').value = f.copyright || '';
+    socialLinks = f.socialLinks || [];
+    renderSocialEditor();
+  } catch(e) { toast('Could not load footer', 'error'); }
+}
+
+async function saveFooter() {
+  try {
+    await api('/footer', {
+      method:'PUT',
+      body: JSON.stringify({
+        address:   document.getElementById('fAddress').value,
+        phone:     document.getElementById('fPhone').value,
+        email:     document.getElementById('fEmail').value,
+        hours:     document.getElementById('fHours').value,
+        copyright: document.getElementById('fCopyright').value,
+      })
+    });
+    toast('Footer saved!');
+  } catch(e) { toast('Save failed', 'error'); }
+}
+
+/* ─── SOCIAL LINKS ─── */
+function renderSocialEditor() {
+  const cont = document.getElementById('socialLinksEditor');
+  const platforms = ['facebook','instagram','x','twitter','linkedin','youtube','tiktok','whatsapp','telegram','pinterest'];
+  cont.innerHTML = socialLinks.map((link, i) => `
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px;">
+      <select style="flex:0 0 140px;" onchange="socialLinks[${i}].platform=this.value">
+        ${platforms.map(p => `<option value="${p}" ${link.platform===p?'selected':''}>${p}</option>`).join('')}
+      </select>
+      <input type="url" value="${link.url||''}" placeholder="https://..." style="flex:1;" onchange="socialLinks[${i}].url=this.value">
+      <button class="btn btn-danger btn-sm" onclick="removeSocialLink(${i})">✕</button>
+    </div>`).join('');
+}
+
+function addSocialLink() {
+  socialLinks.push({ platform:'facebook', url:'#' });
+  renderSocialEditor();
+}
+
+function removeSocialLink(i) {
+  socialLinks.splice(i, 1);
+  renderSocialEditor();
+}
+
+// Collect current values from inputs before saving
+function collectSocials() {
+  const cont = document.getElementById('socialLinksEditor');
+  const rows  = cont.querySelectorAll('div');
+  return Array.from(rows).map(row => {
+    const sel = row.querySelector('select');
+    const inp = row.querySelector('input[type=url]');
+    return { platform: sel?.value || '', url: inp?.value || '' };
+  });
+}
+
+async function saveSocials() {
+  const links = collectSocials();
+  try {
+    await api('/footer', { method:'PUT', body: JSON.stringify({ socialLinks: links }) });
+    socialLinks = links;
+    toast('Social links saved!');
+  } catch(e) { toast('Save failed', 'error'); }
+}
+
+/* ════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════ */
+loadDashboard();
+</script>
+</body>
+</html>

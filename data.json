@@ -1,0 +1,180 @@
+{
+  "hero": {
+    "badge": "Premium Dining Experience",
+    "h1a": "Exquisite Flavors",
+    "h1b": "Delivered Fresh",
+    "tagline": "Discover our carefully curated menu featuring artisanal dishes crafted with the finest ingredients"
+  },
+  "branding": {
+    "name": "Gourmet",
+    "color": "#C9922A",
+    "tagline": "Premium Dining Experience"
+  },
+  "categories": [
+    {
+      "id": "Burgers",
+      "title": "Burgers",
+      "desc": "Gourmet burgers crafted to perfection",
+      "img": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80"
+    },
+    {
+      "id": "Drinks",
+      "title": "Drinks",
+      "desc": "Refreshing beverages and premium cocktails",
+      "img": "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600&q=80"
+    },
+    {
+      "id": "Desserts",
+      "title": "Desserts",
+      "desc": "Indulgent sweets to complete your meal",
+      "img": "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&q=80"
+    }
+  ],
+  "features": [
+    {
+      "icon": "🌿",
+      "title": "Premium Quality",
+      "desc": "Only the finest ingredients from trusted suppliers"
+    },
+    {
+      "icon": "🚀",
+      "title": "Fast Delivery",
+      "desc": "Hot and fresh meals delivered to your doorstep"
+    },
+    {
+      "icon": "👨‍🍳",
+      "title": "Expert Chefs",
+      "desc": "Prepared by award-winning culinary professionals"
+    }
+  ],
+  "menu": {
+    "Burgers": [
+      {
+        "id": 5,
+        "name": "Classic Smash",
+        "desc": "Double smash patty, American cheese, pickles, special sauce, brioche bun",
+        "price": 13.99,
+        "img": "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80",
+        "active": true
+      },
+      {
+        "id": 6,
+        "name": "Truffle Wagyu",
+        "desc": "Wagyu beef, truffle aioli, caramelized onions, aged cheddar",
+        "price": 24.99,
+        "img": "https://images.unsplash.com/photo-1550547660-d9450f859349?w=400&q=80",
+        "active": true
+      },
+      {
+        "id": 7,
+        "name": "Crispy Chicken",
+        "desc": "Buttermilk fried chicken, coleslaw, pickled jalapeños, honey mustard",
+        "price": 15.99,
+        "img": "https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=400&q=80",
+        "active": true
+      },
+      {
+        "id": 8,
+        "name": "BBQ Bacon Stack",
+        "desc": "Angus beef, smoked bacon, BBQ sauce, crispy onion rings, cheddar",
+        "price": 17.99,
+        "img": "https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&q=80",
+        "active": true
+      }
+    ],
+    "Drinks": [
+      {
+        "id": 9,
+        "name": "Fresh Orange Juice",
+        "desc": "Freshly squeezed oranges, no added sugar, vitamin C boost",
+        "price": 6.99,
+        "img": "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=400&q=80",
+        "active": false
+      },
+      {
+        "id": 10,
+        "name": "Iced Caramel Coffee",
+        "desc": "Cold brew coffee, caramel syrup, milk, ice, whipped cream",
+        "price": 7.99,
+        "img": "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80",
+        "active": true
+      },
+      {
+        "id": 11,
+        "name": "Mojito Fresco",
+        "desc": "White rum, fresh mint, lime, sugar, soda water",
+        "price": 12.99,
+        "img": "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400&q=80",
+        "active": true
+      },
+      {
+        "id": 12,
+        "name": "Sparkling Lemonade",
+        "desc": "Fresh lemons, sparkling water, mint, organic honey",
+        "price": 5.99,
+        "img": "https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=400&q=80",
+        "active": true
+      }
+    ],
+    "Desserts": [
+      {
+        "id": 17,
+        "name": "Crème Brûlée",
+        "desc": "Vanilla bean custard, caramelized sugar crust, fresh berries",
+        "price": 9.99,
+        "img": "https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=400&q=80",
+        "active": true
+      },
+      {
+        "id": 18,
+        "name": "Tiramisu",
+        "desc": "Ladyfingers, mascarpone, espresso, cocoa, Marsala wine",
+        "price": 10.99,
+        "img": "https://images.unsplash.com/photo-1568051243851-f9b136146e97?w=400&q=80",
+        "active": true
+      },
+      {
+        "id": 19,
+        "name": "Lava Cake",
+        "desc": "Dark chocolate fondant, vanilla ice cream, gold leaf",
+        "price": 12.99,
+        "img": "https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&q=80",
+        "active": true
+      },
+      {
+        "id": 20,
+        "name": "NY Cheesecake",
+        "desc": "New York style, berry compote, graham cracker crust",
+        "price": 9.49,
+        "img": "https://images.unsplash.com/photo-1567327613485-fbc7bf196198?w=400&q=80",
+        "active": true
+      }
+    ]
+  },
+  "footer": {
+    "address": "12 Culinary Ave, NY 10001",
+    "phone": "+1 (555) 234-5678",
+    "email": "hello@gourmet.com",
+    "hours": "Mon–Sun: 10 AM – 11 PM",
+    "socialLinks": [
+      {
+        "platform": "facebook",
+        "url": "#"
+      },
+      {
+        "platform": "instagram",
+        "url": "#"
+      },
+      {
+        "platform": "x",
+        "url": "#"
+      },
+      {
+        "platform": "whatsapp",
+        "url": "#"
+      }
+    ]
+  },
+  "orders": [],
+  "nextItemId": 21
+}
